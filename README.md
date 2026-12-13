@@ -4,6 +4,7 @@ Prototype jouable d'un jeu de romance-fantasy en 2D vue de dessus. Le joueur inc
 
 - **Jouer :** https://aldracha.github.io/jeu_webtoon/ (PC et mobile, dans le navigateur)
 - **Atelier de sprites :** https://aldracha.github.io/jeu_webtoon/atelier.html
+- **Version d'essai (propositions) :** https://aldracha.github.io/jeu_webtoon/essai/
 
 ## Contenu du prototype
 
@@ -33,3 +34,9 @@ L'atelier (`atelier.html`) permet de déposer ses propres skins, de voir l'aper�
 - `js/sprites.js` : le moteur skin → sprites, partagé par les deux pages
 
 Pour lancer en local, ouvrez `index.html` dans un navigateur.
+
+## Version d'essai (`essai/`)
+
+Version secondaire pour tester des propositions, sans toucher au prototype principal : histoire plus longue (11 personnages, intrigue d'Isaure, voyageur mystérieux, enfant perdu), moments de la journée choisis par le joueur avec une durée minimale, lumières et ambiance selon le moment, trois lieux (village agrandi, forêt, salle de bal), planches de webtoon pour les scènes clés, trois mini-jeux (tir à l'arc, danse, billet doux), carnet (roman, rumeurs, relations, calendrier), nouvelles tenues et une douzaine de fins.
+
+Fichiers : `essai/index.html` et `essai/js/` (`monde.js` cartes, `histoire.js` personnages et dialogues, `planches.js`, `minijeux.js`, `fin.js` lieux et fins, `peintres.js` vêtements procéduraux, `jeu.js` moteur). Elle réutilise `js/sprites.js`.

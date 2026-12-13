@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Le Figurant — essai</title>
+<meta name="claude:search" content="Version d'essai d'un jeu 2D de romance-fantasy façon webtoon : un figurant, homme ou femme, se réveille dans un roman et peut en changer la fin en cinq jours avant un bal masqué. Village, forêt et salle de bal en pixel art, moments de la journée avec lumières, planches de bande dessinée verticales pour les scènes clés, mini-jeux de tir à l'arc, de danse et de billet doux, carnet de rumeurs et roman qui se brouille.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a0f19;--panel:rgba(36,17,34,.95);--line:#6e3c5f;--ink:#fbeff5;--mute:#d8bccb;--rose:#f29bbd;--gold:#f2cf78;--teal:#79d3c4;--neg:#e86a55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sm{font-size:13px;color:var(--mute);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{position:fixed;top:var(--top,0px);bottom:var(--bot,0px);left:var(--l,0px);right:var(--r,0px);background:#140a12}
+#cv{width:100%;height:100%;display:block;image-rendering:pixelated}
+.top{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);z-index:7}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--rose)}
+#bTemps{position:relative;overflow:hidden;background:var(--rose);color:#2a1424;border-color:var(--rose)}
+#bTemps.wait{background:var(--panel);color:var(--mute);border-color:var(--line)}
+#bTemps.wait::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--pc,0%);background:var(--gold)}
+.sp{flex:1}
+@media(max-width:600px){.top{gap:5px;padding:6px 6px}.top .btn{padding:0 9px;font-size:13px}.top .chip{font-size:12px;padding:6px 9px}}
+</style>
+<div id="game"><canvas id="cv"></canvas></div>
+<div class="top" id="topbar"><span class="chip" id="day">Jour 1</span><button class="btn" id="bTemps">Passer</button><span class="sp"></span><button class="btn" id="bSac">Sac</button><button class="btn" id="bCarnet">Carnet</button><button class="btn" id="bOpt" aria-label="Options">⚙</button></div>
+
+<style>
+#toasts{position:fixed;top:calc(var(--top,0px) + 8px);left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:8}
+.toast{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:800;font-size:14px;white-space:nowrap;animation:tst 2.6s forwards}
+.toast.up{color:var(--rose)}.toast.down{color:#ff9e8c}.toast.gold{color:var(--gold)}
+@keyframes tst{0%{opacity:0;transform:translateY(-6px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#fade{position:fixed;inset:0;background:#0d060c;opacity:0;pointer-events:none;transition:opacity .22s;z-index:9}
+#fade.on{opacity:1}
+#carte{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:700 34px/1.1 'Cormorant Garamond',serif;color:var(--gold);text-shadow:0 2px 0 #1a0f19,0 0 24px rgba(0,0,0,.8);pointer-events:none;opacity:0;z-index:8;white-space:nowrap}
+#carte.on{animation:carte 2.6s forwards}
+@keyframes carte{0%{opacity:0;transform:translate(-50%,-40%)}15%{opacity:1;transform:translate(-50%,-50%)}75%{opacity:1}100%{opacity:0}}
+#cloche{position:fixed;left:50%;top:calc(var(--top,0px) + 10px);transform:translate(-50%,-160%);width:min(520px,calc(100% - 20px));background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:8;transition:transform .35s,visibility .35s;visibility:hidden}
+#cloche.on{transform:translate(-50%,0);visibility:visible}
+#cloche p{margin:0;flex:1;font-weight:700;font-size:14px}
+#cloche button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;padding:0 12px;font-weight:800}
+#cloche #clocheOui{background:var(--gold);color:#2a1424;border-color:var(--gold)}
+</style>
+<div id="toasts"></div><div id="fade"></div><div id="carte"></div>
+<div id="cloche" role="status"><p id="clocheT"></p><button id="clocheOui">Oui</button><button id="clocheNon">Plus tard</button></div>
+
+<style>
+#dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(780px,calc(100% - 20px));background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px 16px;display:none;gap:14px;align-items:flex-start;box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:6;max-height:70%;overflow:auto}
+#dlg.on{display:flex}
+#dPort{width:76px;height:76px;flex:none;border-radius:12px;background:#43233f;image-rendering:pixelated;border:2px solid var(--gold)}
+.dm{flex:1}
+#dName{font:700 23px/1.1 'Cormorant Garamond',serif;color:var(--gold)}
+#dText{font-size:17px;margin:4px 0 0;min-height:2.6em}
+#dText.nar{font-style:italic;color:var(--mute)}
+#dCh{display:grid;gap:6px;margin-top:10px}
+.ch{text-align:left;min-height:44px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600}
+.ch.sel{background:rgba(242,155,189,.2);border-color:var(--rose)}
+.ch.sel::before{content:'› ';color:var(--rose);font-weight:800}
+#dMore{position:absolute;right:16px;bottom:8px;color:var(--rose);display:none;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+@media(max-width:560px){#dPort{width:56px;height:56px}#dText{font-size:16px}}
+#pad{position:fixed;left:14px;bottom:18px;display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);z-index:3}
+.pd{background:rgba(36,17,34,.72);border:1px solid var(--line);border-radius:14px;font-size:20px;touch-action:none}
+.pd:active{background:rgba(242,155,189,.35)}
+.pu{grid-area:1/2}.pl{grid-area:2/1}.pr{grid-area:2/3}.pdn{grid-area:3/2}
+#abtn{position:fixed;right:22px;bottom:62px;width:80px;height:80px;border-radius:50%;display:none;background:var(--rose);color:#2a1424;font-weight:800;font-size:26px;border:3px solid rgba(255,255,255,.25);touch-action:none;z-index:3}
+body.touch #pad{display:grid}body.touch #abtn{display:block}
+body.touch.land #pad{left:10px;bottom:14px}body.touch.land #abtn{right:22px;bottom:30px}
+body.busy #pad,body.busy #abtn{visibility:hidden}
+</style>
+<div id="dlg"><canvas id="dPort" width="64" height="64"></canvas><div class="dm"><div id="dName"></div><p id="dText"></p><div id="dCh"></div></div><span id="dMore">▼</span></div>
+<div id="pad"><button class="pd pu" data-d="1" aria-label="Haut">▲</button><button class="pd pl" data-d="2" aria-label="Gauche">◀</button><button class="pd pr" data-d="3" aria-label="Droite">▶</button><button class="pd pdn" data-d="0" aria-label="Bas">▼</button></div>
+<button id="abtn" aria-label="Parler ou interagir">A</button>
+
+<style>
+#planche{position:fixed;inset:0;background:#0d060c;display:none;z-index:12;touch-action:auto}
+#planche.on{display:block}
+#planche .strip{height:100%;overflow-y:auto;max-width:520px;margin:0 auto;padding:16px 12px 40px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.case{flex:none}
+#planche .skip{position:fixed;top:10px;right:12px;z-index:13;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:800}
+.case{position:relative;width:100%;border:3px solid #fbeff5;border-radius:4px;overflow:hidden;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.case:nth-child(3n+2){transform:rotate(-.6deg)}.case:nth-child(3n){transform:rotate(.5deg)}
+.case .cv{width:100%;height:auto;display:block;image-rendering:pixelated}
+.bul{position:absolute;max-width:72%;font-size:15px;line-height:1.35;padding:8px 12px;border-radius:18px;background:#fff;color:#1a0f19;font-weight:700;box-shadow:2px 3px 0 rgba(0,0,0,.35)}
+.bul.dit::after{content:'';position:absolute;left:22px;bottom:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.bul.pensee{background:#f6f0ff;font-style:italic;font-weight:600;border:2px dashed #b8a8d8}
+.bul.cri{background:#fff3a8;font-size:17px;font-weight:800;border-radius:6px;border:2px solid #1a0f19;transform:rotate(-2deg)}
+.bul.narr{background:#f5eee3;border-radius:2px;font-weight:600;font-family:'Cormorant Garamond',serif;font-size:17px;color:#3a1a2a;border:1px solid #d9c8b4}
+#planche .go{margin-top:6px}
+</style>
+<div id="planche"><button class="skip">Passer</button><div class="strip"></div></div>
+
+<style>
+#mini{position:fixed;inset:0;background:rgba(13,6,12,.92);display:none;z-index:11;place-items:center;padding:12px;touch-action:none}
+#mini.on{display:grid}
+#mini .box{width:min(560px,100%);background:#2b1428;border:2px solid var(--line);border-radius:20px;padding:16px;max-height:100%;overflow:auto}
+#mini h2{font:700 28px/1.1 'Cormorant Garamond',serif;color:var(--gold);margin:0 0 4px}
+#miniCv{width:100%;max-width:480px;display:block;margin:10px auto;image-rendering:pixelated;border-radius:10px;aspect-ratio:auto}
+#miniC{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#miniC .lane{width:64px;height:64px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:24px;touch-action:none}
+#miniC .lane:active{background:var(--rose);color:#2a1424}
+#miniR .big{font:700 44px/1 'Cormorant Garamond',serif;color:var(--gold);margin:8px 0 0;text-align:center}
+#miniR p{text-align:center}
+.lettre{background:#fbf3e4;color:#3a1a2a;border-radius:6px;padding:16px 18px;font:600 19px/1.5 'Cormorant Garamond',serif;min-height:90px;box-shadow:inset 0 0 0 1px #e0cfb4}
+#miniD .q{font-weight:800;margin:12px 0 6px}
+#miniD .opt{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:8px 12px;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700}
+#miniD .opt:hover{border-color:var(--rose)}
+</style>
+<div id="mini"><div class="box"><h2 id="miniT"></h2><p class="sm" id="miniH"></p><canvas id="miniCv"></canvas><div id="miniD"></div><div id="miniC"></div><div id="miniR"></div></div></div>
+
+<style>
+#modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(14,6,13,.74);padding:16px;overflow:auto;z-index:10;touch-action:auto}
+#modal.on{display:grid}
+.card{max-width:580px;width:100%;background:#2b1428;border:2px solid var(--line);border-radius:22px;padding:22px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card.wide{max-width:720px}
+.card h1{font:700 48px/1.02 'Cormorant Garamond',serif;margin:6px 0 2px;color:var(--gold)}
+.card h1.sm2{font-size:36px}
+.card h2{font:700 30px/1.1 'Cormorant Garamond',serif;margin:0;color:var(--gold)}
+.lede{color:var(--rose);font-weight:800;margin:0 0 10px}
+.card p{margin:10px 0}
+.keys{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;font-size:14px}
+.go{display:block;width:100%;min-height:52px;margin-top:8px;border:0;border-radius:14px;background:var(--rose);color:#2a1424;font-weight:800;font-size:18px}
+.go.alt{background:transparent;border:2px solid var(--rose);color:var(--rose)}
+.go.danger{background:transparent;border:1px solid #a8463a;color:#ffb3a8;font-size:15px;min-height:44px;margin-top:18px}
+.art{display:flex;gap:14px;justify-content:center;align-items:flex-end;background:#3a1c36;border-radius:16px;padding:14px 10px 10px}
+.art figure{margin:0;text-align:center;font-size:13px;color:var(--mute)}
+.art canvas{width:68px;height:146px;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.gsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.gb{min-height:50px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.05);font-weight:800;font-size:17px}
+.gb.on{border-color:var(--rose);background:rgba(242,155,189,.18);color:#fff}
+.invh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tab{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:700}
+.tab.on{background:var(--rose);color:#2a1424;border-color:var(--rose)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.it{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:#3a1c36;display:grid;place-items:center}
+.it.on{border:2px solid var(--gold);background:#4a2445}
+.it img{width:48px;height:48px;image-rendering:pixelated}
+.it b{position:absolute;right:6px;bottom:4px;font-size:13px;color:var(--gold)}
+.it i{position:absolute;left:6px;top:4px;font-size:11px;font-style:normal;color:var(--teal);font-weight:800}
+.det{display:flex;gap:14px;margin-top:14px;background:rgba(255,255,255,.05);border-radius:14px;padding:14px}
+.det>img{width:64px;height:64px;image-rendering:pixelated;flex:none}
+.det h3{margin:0;font:700 22px/1.1 'Cormorant Garamond',serif;color:var(--gold)}
+.det p{margin:6px 0}
+.chips span{display:inline-block;margin:0 6px 4px 0;padding:2px 10px;border-radius:999px;background:rgba(121,211,196,.15);color:var(--teal);font-size:13px;font-weight:700}
+.page{background:#f5eee3;color:#2b1a26;border-radius:8px;padding:14px 18px;font:18px/1.5 'Cormorant Garamond',serif;box-shadow:inset 0 0 0 1px #d9c8b4;margin-bottom:10px}
+.page h3{font:700 22px/1.1 'Cormorant Garamond',serif;margin:2px 0 8px;color:#6d1f3f}
+.page p{margin:0}
+.bk{font:700 12px Nunito,sans-serif;color:#8a6b7a}
+.blur{filter:blur(4px);opacity:.7}
+.torn{display:block;margin-top:10px;color:#9b7f8b;font-style:italic}
+.st{font:600 13px Nunito,sans-serif!important;color:#6d1f3f;margin-top:8px!important}
+.rum{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rum li{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}
+.rum b{display:block;color:var(--gold);font-size:13px}
+.rel,.cal{display:grid;gap:8px}
+.rel div,.cal div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:2px 12px;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}
+.rel i,.cal i{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mute)}
+.cal div.on{border:2px solid var(--gold)}
+.optl{display:flex;gap:10px;align-items:center;min-height:44px}
+.optl input{width:22px;height:22px}
+.sum{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 14px;background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;font-size:14px}
+.sum span{color:var(--gold);font-weight:800}
+</style>
+<div id="modal" class="on"><div class="card" id="mCard"></div></div>
+
+<script src="../js/sprites.js"></script>
+<script src="js/peintres.js"></script>
+<script src="js/monde.js"></script>
+<script src="js/histoire.js"></script>
+<script src="js/planches.js"></script>
+<script src="js/minijeux.js"></script>
+<script src="js/fin.js"></script>
+<script src="js/jeu.js"></script>
+</body>
+</html>

@@ -292,5 +292,5 @@
   };
   function build(def, slim) { return def.map(([k, o]) => paint[k](Object.assign({ slim }, o))); }
 
-  G.SkinKit = { BOX, PARTS, FACES, PART_LABEL, FACE_LABEL, FACE_SHORT, faces, generate, compose, sheet, validate, template, outline, hasPixels, paint, build, mk, shade };
+  G.SkinKit = { BOX, PARTS, FACES, PART_LABEL, FACE_LABEL, FACE_SHORT, faces, generate, compose, sheet, validate, template, outline, hasPixels, paint, build, mk, shade, Painter, wrap, band, SIDES };
 })(window);
